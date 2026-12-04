@@ -9,7 +9,7 @@ import { LifecycleBadge } from '@/components/LifecycleBadge';
 import { Markdown } from '@/components/Markdown';
 import { getArtifact } from '@/lib/catalog';
 import { getGovernance } from '@/lib/governance';
-import { CLAUDE_PLUGINS_URL, buildInstallView } from '@/lib/install-view';
+import { buildInstallView } from '@/lib/install-view';
 import {
   LIFECYCLE_LABELS,
   VISIBILITY_LABELS,
@@ -139,15 +139,19 @@ export default async function ArtifactDetailPage({
               </h3>
               <ol className="ds-list" data-size="sm">
                 <li>
-                  Gå til <strong>Customize → Plugins</strong> i Claude (
-                  <a className="ds-link" href={CLAUDE_PLUGINS_URL}>
-                    claude.ai/customize/plugins
-                  </a>
-                  ).
+                  Åpne <strong>Plugins</strong> i sidemenyen i Claude.
                 </li>
                 <li>
-                  Velg <strong>Add → Add marketplace</strong>, skriv <code>{install.claude.marketplace}</code> og
-                  legg den til.
+                  Velg <strong>Add → Add marketplace</strong> og skriv inn navnet på markedsplassen:
+                  <div className="app-install">
+                    <code className="app-install__command">{install.claude.marketplace}</code>
+                    <CopyButton
+                      text={install.claude.marketplace}
+                      label="Kopier"
+                      copiedLabel="Kopiert"
+                      ariaLabel={`Kopier ${install.claude.marketplace}`}
+                    />
+                  </div>
                 </li>
                 <li>
                   Finn <strong>{install.claude.plugin}</strong> i listen og velg <strong>Add</strong>.

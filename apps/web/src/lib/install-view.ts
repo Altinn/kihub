@@ -6,9 +6,6 @@ import { CLAUDE_PLUGIN_NAME_PATTERN, GITHUB_REPO_PATTERN } from '@kihub/artifact
  * Pure (no JSX) so it is unit-testable; the page owns the markup and the Norwegian step text.
  */
 
-/** Where the Claude app manages plugins (Customize → Plugins). */
-export const CLAUDE_PLUGINS_URL = 'https://claude.ai/customize/plugins';
-
 export interface StoredClaudeInstall {
   marketplace?: string | null;
   marketplaceName?: string | null;
