@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { ARTIFACT_TYPES } from '@kihub/artifact-schema';
 import { describe, expect, it } from 'vitest';
 import {
@@ -8,6 +9,7 @@ import {
   labelFor,
   lifecycleTags,
   parseRegistrySearchParams,
+  readmeLang,
 } from '@/lib/registry-view';
 
 /** 015 T019 — the Norwegian type-label map is exhaustive and feeds UI + admin identically. */
@@ -95,5 +97,47 @@ describe('parseRegistrySearchParams (026 GET forms)', () => {
       tags: ['kode'],
       query: 'copilot',
     });
+  });
+});
+
+describe('readmeLang', () => {
+  it('leaves a Norwegian README unmarked, so it inherits the page lang (nb)', () => {
+    const readme = readFileSync(new URL('../fixtures/readme/norwegian-skill.md', import.meta.url), 'utf8');
+    expect(readmeLang(readme)).toBeUndefined();
+  });
+
+  it('marks an English README as en', () => {
+    const readme = [
+      '# Security review',
+      '',
+      'This skill reviews a pull request for common security issues and explains what it found.',
+      'Use it when you want a second opinion before you merge.',
+      '',
+      '## Install',
+      '',
+      '```bash',
+      'apm install digdir/security-review',
+      '```',
+    ].join('\n');
+    expect(readmeLang(readme)).toBe('en');
+  });
+
+  it('ignores English-looking code, inline code and URLs in a Norwegian README', () => {
+    const readme = [
+      'Installer skillen med kommandoen under, og bruk den når du skal lage en ny presentasjon.',
+      '',
+      '```bash',
+      'npx skills add the/repo --skill this-is-the-one --and-it-is-english-to-the-end',
+      '```',
+      '',
+      'Se [the docs](https://example.com/the/and/is/to/of) og `use the --help flag`.',
+    ].join('\n');
+    expect(readmeLang(readme)).toBeUndefined();
+  });
+
+  it('keeps the old en default for empty or undecidable text', () => {
+    expect(readmeLang('')).toBe('en');
+    expect(readmeLang('```\nonly code\n```')).toBe('en');
+    expect(readmeLang('# KI Hub')).toBe('en');
   });
 });
