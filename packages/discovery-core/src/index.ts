@@ -44,7 +44,13 @@ export {
   gitBlobOid,
   type ArtifactDigestEntry,
 } from './digest';
-export { buildRecord, deriveInstallCommand, type ArtifactRecord } from './record';
+export {
+  buildRecord,
+  deriveClaudeInstall,
+  deriveInstallCommand,
+  type ArtifactRecord,
+  type ClaudeInstallRecord,
+} from './record';
 export {
   reconcile,
   UnsafeEmptyScanError,

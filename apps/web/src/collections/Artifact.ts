@@ -45,6 +45,24 @@ export const Artifact: CollectionConfig = {
       ],
     },
     { name: 'installCommand', type: 'text' },
+    // 031: the manifest's `install.claude` (schema 1.2.0), stored as-is. The artifact page writes
+    // the Claude app steps and the Claude Code commands from it. All-null when the manifest has none.
+    {
+      name: 'installClaude',
+      type: 'group',
+      admin: {
+        description: 'Claude-plugin fra artifact.yaml (install.claude). Vises først i «Installasjon».',
+      },
+      fields: [
+        { name: 'marketplace', type: 'text', admin: { description: 'GitHub-repo, eier/repo' } },
+        {
+          name: 'marketplaceName',
+          type: 'text',
+          admin: { description: 'Navnet i .claude-plugin/marketplace.json' },
+        },
+        { name: 'plugin', type: 'text' },
+      ],
+    },
     { name: 'readme', type: 'textarea' },
     { name: 'tags', type: 'text', hasMany: true },
     { name: 'visibility', type: 'select', options: [...VISIBILITIES] },

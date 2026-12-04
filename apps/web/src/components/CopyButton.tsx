@@ -11,15 +11,20 @@ import { useState } from 'react';
  * 026: a plain `ds-button` (Designsystemet CSS) instead of the React `Button` wrapper. The
  * confirmation is also announced: the button's own label change is not reliably read out, so a
  * visually hidden `role="status"` live region repeats it for screen readers.
+ *
+ * 031: optional `ariaLabel` for boxes with several copy buttons (the install box), so each one
+ * names what it copies. It should start with the visible label (WCAG 2.5.3 label in name).
  */
 export function CopyButton({
   text,
   label = 'Copy',
   copiedLabel = 'Copied',
+  ariaLabel,
 }: {
   text: string;
   label?: string;
   copiedLabel?: string;
+  ariaLabel?: string;
 }) {
   const [copied, setCopied] = useState(false);
 
@@ -35,7 +40,14 @@ export function CopyButton({
 
   return (
     <>
-      <button type="button" className="ds-button" data-variant="secondary" data-size="sm" onClick={copy}>
+      <button
+        type="button"
+        className="ds-button"
+        data-variant="secondary"
+        data-size="sm"
+        aria-label={copied || !ariaLabel ? undefined : ariaLabel}
+        onClick={copy}
+      >
         {copied ? copiedLabel : label}
       </button>
       <span role="status" className="ds-sr-only">

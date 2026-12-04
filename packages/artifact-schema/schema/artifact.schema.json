@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://kihub.digdir.no/schemas/artifact-1.1.0.json",
+  "$id": "https://kihub.digdir.no/schemas/artifact-1.2.0.json",
   "title": "KI Hub Artifact Manifest",
   "type": "object",
   "properties": {
@@ -43,7 +43,7 @@
         "contact": {
           "type": "string",
           "format": "email",
-          "pattern": "^(?!\\.)(?!.*\\.\\.)([A-Za-z0-9_'+\\-\\.]*)[A-Za-z0-9_+-]@([A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$"
+          "pattern": "^(?:[A-Za-z0-9_'+\\-]+\\.)*[A-Za-z0-9_'+\\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$"
         }
       },
       "required": [
@@ -80,6 +80,29 @@
     "install": {
       "type": "object",
       "properties": {
+        "claude": {
+          "type": "object",
+          "properties": {
+            "marketplace": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?\\/[A-Za-z0-9._-]+$"
+            },
+            "marketplaceName": {
+              "type": "string",
+              "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+            },
+            "plugin": {
+              "type": "string",
+              "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+            }
+          },
+          "required": [
+            "marketplace",
+            "marketplaceName",
+            "plugin"
+          ],
+          "additionalProperties": false
+        },
         "apm": {
           "type": "object",
           "properties": {
@@ -133,7 +156,7 @@
       "additionalProperties": false
     },
     "schemaVersion": {
-      "default": "1.1.0",
+      "default": "1.2.0",
       "type": "string",
       "pattern": "^\\d+\\.\\d+\\.\\d+$"
     }

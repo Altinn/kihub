@@ -186,6 +186,20 @@ export interface Artifact {
     path?: string | null;
   };
   installCommand?: string | null;
+  /**
+   * Claude-plugin fra artifact.yaml (install.claude). Vises først i «Installasjon».
+   */
+  installClaude?: {
+    /**
+     * GitHub-repo, eier/repo
+     */
+    marketplace?: string | null;
+    /**
+     * Navnet i .claude-plugin/marketplace.json
+     */
+    marketplaceName?: string | null;
+    plugin?: string | null;
+  };
   readme?: string | null;
   tags?: string[] | null;
   visibility?: ('internal' | 'public' | 'restricted') | null;
@@ -886,6 +900,13 @@ export interface ArtifactsSelect<T extends boolean = true> {
         path?: T;
       };
   installCommand?: T;
+  installClaude?:
+    | T
+    | {
+        marketplace?: T;
+        marketplaceName?: T;
+        plugin?: T;
+      };
   readme?: T;
   tags?: T;
   visibility?: T;

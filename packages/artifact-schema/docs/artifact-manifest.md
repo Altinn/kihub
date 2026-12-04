@@ -3,7 +3,7 @@
 Every artifact in `ai-artifacts` is described by an `artifact.yaml` manifest. This is the
 versioned contract KI Hub relies on. The machine-readable schema lives at
 [`schema/artifact.schema.json`](../schema/artifact.schema.json) (generated from the Zod source in
-[`src/schema.ts`](../src/schema.ts)). **Schema version: 1.1.0.**
+[`src/schema.ts`](../src/schema.ts)). **Schema version: 1.2.0.**
 
 ## Example
 
@@ -21,6 +21,10 @@ source:
   repository: digdir/ai-artifacts
   path: skills/security-review
 install:
+  claude:
+    marketplace: digdir/ai-artifacts
+    marketplaceName: digdir-skills
+    plugin: security-review
   apm:
     package: digdir/security-review
 tags:
@@ -45,13 +49,32 @@ lifecycle:
 | `source.provider` | ✅ | `github` | Only value this phase. |
 | `source.repository` | ✅ | string | e.g. `digdir/ai-artifacts`. On remote scans it must name the repository registered as the discovery source (compared as case-insensitive `owner/repo`); a mismatch makes the manifest invalid. |
 | `source.path` | ✅ | string | Repository-relative directory of the artifact, e.g. `skills/security-review`, `src/skills/security-review` or `agents/_skills/tekstforfatter-docs`. Must equal the actual discovered directory exactly (no `./`, no trailing `/`); a mismatch makes the manifest invalid. |
-| `install.apm.package` | ⬜ | string | APM package id (Principle V). The `install` block and its `apm` are optional. |
+| `install.claude.marketplace` | ⬜ | GitHub `owner/repo` | The repository holding `.claude-plugin/marketplace.json`, e.g. `Altinn/team-kitt`. The `install` block and its `claude` are optional; when `claude` is given, all three of its fields are required. |
+| `install.claude.marketplaceName` | ⬜ | lowercase kebab | The marketplace's `name` in that `marketplace.json`, e.g. `kitt-skills`. |
+| `install.claude.plugin` | ⬜ | lowercase kebab | The plugin's `name` in that marketplace, e.g. `digdir-pptx`. |
+| `install.apm.package` | ⬜ | string | APM package id (Principle V). Optional; shown after the Claude steps when both are given. |
 | `tags` | ⬜ | string[] (lowercase kebab) | Optional keywords. |
 | `visibility` | ✅ | `internal` \| `public` \| `restricted` | Only `internal` is used in Phase 1; others reserved. |
 | `lifecycle.status` | ✅ | `draft` \| `experimental` \| `in-review` \| `approved` \| `recommended` \| `deprecated` \| `archived` | Governance lifecycle state. |
-| `schemaVersion` | ⬜ | semver | Manifest schema version targeted; defaults to `1.1.0`. |
+| `schemaVersion` | ⬜ | semver | Manifest schema version targeted; defaults to `1.2.0`. |
 
 Unknown/extra fields are rejected (the schema is strict) — this catches typos early.
+
+## Install instructions (`install`)
+
+The «Installasjon» box on the artifact page is built from `install`. With `install.claude` it
+shows, in this order:
+
+1. **Claude app** (claude.ai and Claude Desktop): Customize → Plugins → Add → Add marketplace
+   `<marketplace>` → pick `<plugin>` → Add, and a reminder that *Code execution and file creation*
+   must be on.
+2. **Claude Code**: `/plugin marketplace add <marketplace>` and
+   `/plugin install <plugin>@<marketplaceName>`, each with a copy button.
+3. **APM**, when `install.apm.package` is also given: `apm install <package>`.
+
+Without `install.claude` the box shows only the APM command, as before 1.2.0. KI Hub does not read
+`marketplace.json` itself, so `marketplaceName` and `plugin` must match it exactly. Manifests that
+target 1.1.0 stay valid.
 
 ## Type directories
 

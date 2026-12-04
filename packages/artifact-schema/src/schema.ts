@@ -30,8 +30,15 @@ export const VISIBILITIES = ['internal', 'public', 'restricted'] as const;
 export const ARTIFACT_ID_PATTERN = /^[a-z0-9]+(-[a-z0-9]+)*\.[a-z0-9]+(-[a-z0-9]+)*$/;
 const SEMVER_PATTERN = /^\d+\.\d+\.\d+$/;
 const TAG_PATTERN = /^[a-z0-9]+(-[a-z0-9]+)*$/;
+/** GitHub `owner/repo` — what `/plugin marketplace add` takes (1.2.0). */
+export const GITHUB_REPO_PATTERN = /^[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?\/[A-Za-z0-9._-]+$/;
+/** Claude plugin and marketplace names are kebab-case (Claude Code plugin marketplace spec). */
+export const CLAUDE_PLUGIN_NAME_PATTERN = /^[a-z0-9]+(-[a-z0-9]+)*$/;
 
-/** The `artifact.yaml` manifest contract (schema version 1.1.0). See docs/artifact-manifest.md. */
+/** The manifest schema version this package validates and defaults to. */
+export const MANIFEST_SCHEMA_VERSION = '1.2.0';
+
+/** The `artifact.yaml` manifest contract (schema version 1.2.0). See docs/artifact-manifest.md. */
 export const artifactManifestSchema = z
   .object({
     id: z
@@ -61,6 +68,30 @@ export const artifactManifestSchema = z
       .strict(),
     install: z
       .object({
+        // 1.2.0: a Claude plugin marketplace entry. All three parts are needed to write the install
+        // steps: `marketplace` for «Add marketplace» / `/plugin marketplace add`, `marketplaceName`
+        // (the `name` in that repo's .claude-plugin/marketplace.json) and `plugin` (the plugin
+        // entry's `name`) for `/plugin install <plugin>@<marketplaceName>`.
+        claude: z
+          .object({
+            marketplace: z
+              .string()
+              .regex(GITHUB_REPO_PATTERN, 'must be a GitHub repository "owner/repo" (e.g. "Altinn/team-kitt")'),
+            marketplaceName: z
+              .string()
+              .regex(
+                CLAUDE_PLUGIN_NAME_PATTERN,
+                'must be the marketplace "name" from .claude-plugin/marketplace.json, lowercase kebab-case (e.g. "kitt-skills")',
+              ),
+            plugin: z
+              .string()
+              .regex(
+                CLAUDE_PLUGIN_NAME_PATTERN,
+                'must be the plugin "name" in the marketplace, lowercase kebab-case (e.g. "digdir-pptx")',
+              ),
+          })
+          .strict()
+          .optional(),
         apm: z
           .object({
             package: z.string().min(1),
@@ -77,7 +108,7 @@ export const artifactManifestSchema = z
         status: z.enum(LIFECYCLE_STATUSES),
       })
       .strict(),
-    schemaVersion: z.string().regex(SEMVER_PATTERN).default('1.1.0'),
+    schemaVersion: z.string().regex(SEMVER_PATTERN).default(MANIFEST_SCHEMA_VERSION),
   })
   .strict();
 

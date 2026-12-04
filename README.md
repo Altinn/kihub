@@ -210,7 +210,8 @@ pnpm --filter web index
 ```
 
 Re-run any time to reconcile (add/update/deactivate). The catalog is rebuildable from Git — nothing
-is authored in the app. Then browse at http://localhost:3000 and open an artifact for its detail +
+is authored in the app. Then browse at http://localhost:3000 and open an artifact for its detail and
+install steps: Claude (app and Claude Code) first when the manifest has `install.claude`, then the
 `apm install …` command.
 
 ### Governance (Phase 3; actions moved to the back-office per constitution v2.0.0)

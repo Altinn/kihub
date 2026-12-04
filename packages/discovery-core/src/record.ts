@@ -10,11 +10,32 @@ export interface ArtifactRecord {
   owner: { team: string; contact: string };
   source: { provider: string; repository: string; path: string };
   installCommand: string;
+  /**
+   * The manifest's Claude plugin marketplace entry (1.2.0), stored as-is; the page writes the steps.
+   * All-null when the manifest has none, so a re-scan clears a removed entry.
+   */
+  installClaude: ClaudeInstallRecord;
   readme: string;
   tags: string[];
   visibility: string;
   lifecycleStatus: string;
   contentDigest: string;
+}
+
+export interface ClaudeInstallRecord {
+  marketplace: string | null;
+  marketplaceName: string | null;
+  plugin: string | null;
+}
+
+/** The manifest's `install.claude`, or all-null fields when there is none. */
+export function deriveClaudeInstall(manifest: ArtifactManifest): ClaudeInstallRecord {
+  const c = manifest.install?.claude;
+  return {
+    marketplace: c?.marketplace ?? null,
+    marketplaceName: c?.marketplaceName ?? null,
+    plugin: c?.plugin ?? null,
+  };
 }
 
 /** Derive the install command from the manifest's APM reference; empty when none (Principle V). */
@@ -38,6 +59,7 @@ export function buildRecord(manifest: ArtifactManifest, readme = '', contentDige
       path: manifest.source.path,
     },
     installCommand: deriveInstallCommand(manifest),
+    installClaude: deriveClaudeInstall(manifest),
     readme,
     tags: manifest.tags ?? [],
     visibility: manifest.visibility,
