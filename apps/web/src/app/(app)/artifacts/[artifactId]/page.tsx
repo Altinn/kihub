@@ -10,7 +10,13 @@ import { Markdown } from '@/components/Markdown';
 import { getArtifact } from '@/lib/catalog';
 import { getGovernance } from '@/lib/governance';
 import { CLAUDE_PLUGINS_URL, buildInstallView } from '@/lib/install-view';
-import { LIFECYCLE_LABELS, VISIBILITY_LABELS, artifactTypeLabel, labelFor } from '@/lib/registry-view';
+import {
+  LIFECYCLE_LABELS,
+  VISIBILITY_LABELS,
+  artifactTypeLabel,
+  labelFor,
+  readmeLang,
+} from '@/lib/registry-view';
 
 /**
  * Artifact detail page (US3 Phase 2 + governance overlay, Phase 3): metadata + README + version
@@ -18,8 +24,9 @@ import { LIFECYCLE_LABELS, VISIBILITY_LABELS, artifactTypeLabel, labelFor } from
  *
  * 026: Norwegian UI text with a real h1 (it was an English h2) and its own `<title>`; plain
  * Designsystemet markup with no inline styles or React wrappers; sections are h2s (Installasjon,
- * Agentkort, README, Styring) and the README — authored content, usually English — is marked
- * `lang="en"` with its headings starting at h3 under its own section heading.
+ * Agentkort, README, Styring) and the README — authored content, often English — is marked
+ * `lang="en"` only when it reads as English (`readmeLang`; a Norwegian README inherits the page's
+ * `nb`), with its headings starting at h3 under its own section heading.
  *
  * 031: «Installasjon» is Claude first (most employees have Claude, few have APM): the Claude app
  * steps, then the Claude Code commands, then APM as the secondary option. Built from the
@@ -208,7 +215,7 @@ export default async function ArtifactDetailPage({
             README
           </h2>
           {readme ? (
-            <Markdown lang="en">{readme}</Markdown>
+            <Markdown lang={readmeLang(readme)}>{readme}</Markdown>
           ) : (
             <p className="ds-paragraph" data-size="sm">
               Dette verktøyet har ingen README.

@@ -145,3 +145,33 @@ export function parseRegistrySearchParams(sp: SearchParams): {
   const query = (first(sp.q) ?? '').trim();
   return { type, tags, query };
 }
+
+/** Function words that are common in one language and rare in the other. */
+const NORWEGIAN_WORDS = new Set(
+  'og er ikke det som med til på av kan du skal eller når fra har denne dette den vi jeg også må bare ved hvis hvordan hva etter mellom slik eget egen våre deg dere'.split(' '),
+);
+const ENGLISH_WORDS = new Set(
+  'the and is are to of with this that you it be can from or not your will an on by which when how what if into these those use using should must'.split(' '),
+);
+
+/**
+ * The `lang` to put on a README: `'en'` when it reads as English, `undefined` when it reads as
+ * Norwegian, so it inherits the page's `nb`. Counts function words in the prose (code blocks,
+ * inline code and URLs are left out, since they are English-looking whatever the README's
+ * language); words with æ/ø/å count as Norwegian. Ties and empty text stay `'en'`, the old default.
+ */
+export function readmeLang(markdown: string): 'en' | undefined {
+  const prose = markdown
+    .replace(/```[\s\S]*?(```|$)/g, ' ')
+    .replace(/`[^`\n]*`/g, ' ')
+    .replace(/\]\([^)]*\)/g, ']')
+    .replace(/https?:\/\/\S+/g, ' ')
+    .toLowerCase();
+  let norwegian = 0;
+  let english = 0;
+  for (const word of prose.match(/[a-zæøå]+/g) ?? []) {
+    if (NORWEGIAN_WORDS.has(word) || /[æøå]/.test(word)) norwegian += 1;
+    else if (ENGLISH_WORDS.has(word)) english += 1;
+  }
+  return norwegian > english ? undefined : 'en';
+}
