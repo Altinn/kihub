@@ -9,6 +9,7 @@ import { LifecycleBadge } from '@/components/LifecycleBadge';
 import { Markdown } from '@/components/Markdown';
 import { getArtifact } from '@/lib/catalog';
 import { getGovernance } from '@/lib/governance';
+import { CLAUDE_PLUGINS_URL, buildInstallView } from '@/lib/install-view';
 import { LIFECYCLE_LABELS, VISIBILITY_LABELS, artifactTypeLabel, labelFor } from '@/lib/registry-view';
 
 /**
@@ -19,6 +20,10 @@ import { LIFECYCLE_LABELS, VISIBILITY_LABELS, artifactTypeLabel, labelFor } from
  * Designsystemet markup with no inline styles or React wrappers; sections are h2s (Installasjon,
  * Agentkort, README, Styring) and the README — authored content, usually English — is marked
  * `lang="en"` with its headings starting at h3 under its own section heading.
+ *
+ * 031: «Installasjon» is Claude first (most employees have Claude, few have APM): the Claude app
+ * steps, then the Claude Code commands, then APM as the secondary option. Built from the
+ * manifest's `install.claude` (schema 1.2.0) by the pure `buildInstallView`.
  */
 
 const loadArtifact = cache((artifactId: string) => getArtifact(artifactId));
@@ -47,7 +52,7 @@ export default async function ArtifactDetailPage({
   const a = artifact as unknown as Record<string, unknown>;
   const owner = (a.owner as { team?: string; contact?: string } | undefined) ?? {};
   const tags = (a.tags as string[] | undefined) ?? [];
-  const installCommand = (a.installCommand as string | undefined) ?? '';
+  const install = buildInstallView(artifact);
   const readme = (a.readme as string | undefined) ?? '';
 
   return (
@@ -120,10 +125,74 @@ export default async function ArtifactDetailPage({
           <h2 id="install-heading" className="ds-heading" data-size="xs">
             Installasjon
           </h2>
-          {installCommand ? (
+          {install.claude ? (
+            <>
+              <h3 className="ds-heading" data-size="2xs">
+                I Claude-appen
+              </h3>
+              <ol className="ds-list" data-size="sm">
+                <li>
+                  Gå til <strong>Customize → Plugins</strong> i Claude (
+                  <a className="ds-link" href={CLAUDE_PLUGINS_URL}>
+                    claude.ai/customize/plugins
+                  </a>
+                  ).
+                </li>
+                <li>
+                  Velg <strong>Add → Add marketplace</strong>, skriv <code>{install.claude.marketplace}</code> og
+                  legg den til.
+                </li>
+                <li>
+                  Finn <strong>{install.claude.plugin}</strong> i listen og velg <strong>Add</strong>.
+                </li>
+                <li>
+                  Sjekk at <strong>Code execution and file creation</strong> er slått på under{' '}
+                  <strong>Settings → Capabilities</strong>. Uten det kan ikke Claude bruke pluginen.
+                </li>
+              </ol>
+
+              <h3 className="ds-heading" data-size="2xs">
+                I Claude Code
+              </h3>
+              <p className="ds-paragraph" data-size="sm">
+                Skriv dette i en Claude Code-økt, én kommando om gangen:
+              </p>
+              {install.claude.codeCommands.map((command) => (
+                <div key={command} className="app-install">
+                  <code className="app-install__command">{command}</code>
+                  <CopyButton
+                    text={command}
+                    label="Kopier"
+                    copiedLabel="Kopiert"
+                    ariaLabel={`Kopier ${command}`}
+                  />
+                </div>
+              ))}
+
+              {install.apmCommand ? (
+                <>
+                  <h3 className="ds-heading" data-size="2xs">
+                    Med APM
+                  </h3>
+                  <p className="ds-paragraph" data-size="sm">
+                    Bare hvis du allerede bruker APM (Agent Package Manager):
+                  </p>
+                  <div className="app-install">
+                    <code className="app-install__command">{install.apmCommand}</code>
+                    <CopyButton
+                      text={install.apmCommand}
+                      label="Kopier"
+                      copiedLabel="Kopiert"
+                      ariaLabel={`Kopier ${install.apmCommand}`}
+                    />
+                  </div>
+                </>
+              ) : null}
+            </>
+          ) : install.apmCommand ? (
             <div className="app-install">
-              <code className="app-install__command">{installCommand}</code>
-              <CopyButton text={installCommand} label="Kopier" copiedLabel="Kopiert" />
+              <code className="app-install__command">{install.apmCommand}</code>
+              <CopyButton text={install.apmCommand} label="Kopier" copiedLabel="Kopiert" />
             </div>
           ) : (
             <p className="ds-paragraph" data-size="sm">

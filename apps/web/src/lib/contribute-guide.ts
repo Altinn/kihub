@@ -146,6 +146,10 @@ source:
   repository: Altinn/team-tekst
   path: skills/klarsprak-sjekk
 install:
+  claude:
+    marketplace: Altinn/team-tekst
+    marketplaceName: tekst-skills
+    plugin: klarsprak-sjekk
   apm:
     package: altinn/klarsprak-sjekk
 tags:
@@ -242,7 +246,7 @@ Går gjennom en tekst og foreslår klarere formuleringer etter Digdirs klarsprå
 - Når et utkast føles tungt eller byråkratisk
 
 ## Slik bruker du den
-1. Installer: \`apm install altinn/klarsprak-sjekk\`
+1. Installer: i Claude, legg til markedsplassen \`Altinn/team-tekst\` og pluginen \`klarsprak-sjekk\`
 2. Be assistenten: «Sjekk denne teksten for klarspråk»
 
 ## Begrensninger
@@ -314,10 +318,17 @@ export const MANIFEST_FIELDS: ManifestField[] = [
       'Hele stien til mappen artefakten ligger i, for eksempel skills/klarsprak-sjekk eller src/skills/skjemahjelp. Må stemme nøyaktig med mappen, uten ./ foran og uten / bak.',
   },
   {
+    name: 'install.claude',
+    required: false,
+    format: 'marketplace, marketplaceName, plugin',
+    explanation:
+      'Ligger artefakten i en Claude-plugin-markedsplass, viser KI Hub stegene for Claude-appen og Claude Code først. marketplace er repoet med .claude-plugin/marketplace.json (eier/repo), marketplaceName er name i den filen, og plugin er navnet på pluginen der.',
+  },
+  {
     name: 'install.apm.package',
     required: false,
     format: 'pakke-id',
-    explanation: 'Har dere en APM-pakke, viser KI Hub en ferdig «apm install»-kommando som kan kopieres.',
+    explanation: 'Har dere en APM-pakke, viser KI Hub en ferdig «apm install»-kommando som kan kopieres, etter Claude-stegene.',
   },
   {
     name: 'tags',

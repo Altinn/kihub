@@ -112,6 +112,40 @@ describe('scan + reconcile against live Payload (T010)', () => {
     expect((a.docs[0] as unknown as Record<string, unknown>).version).toBe('2.0.0');
   });
 
+  it('stores install.claude (1.2.0) and clears it when the manifest drops it', async () => {
+    const withClaude = manifest('digdir.itest-claude', 'itest-claude').replace(
+      'install:\n',
+      'install:\n  claude:\n    marketplace: Altinn/team-kitt\n    marketplaceName: kitt-skills\n    plugin: itest-claude\n',
+    );
+    writeArtifact('itest-claude', withClaude);
+    await reconcile(payload, scan(root), { sourceId });
+
+    const read = async () =>
+      (
+        await payload.find({
+          collection: 'artifacts',
+          where: { artifactId: { equals: 'digdir.itest-claude' } },
+          overrideAccess: true,
+        })
+      ).docs[0];
+    const stored = await read();
+    expect(stored?.installClaude).toEqual({
+      marketplace: 'Altinn/team-kitt',
+      marketplaceName: 'kitt-skills',
+      plugin: 'itest-claude',
+    });
+    expect(stored?.installCommand).toBe('apm install digdir/itest-claude');
+
+    writeArtifact('itest-claude', manifest('digdir.itest-claude', 'itest-claude', '1.0.1'));
+    await reconcile(payload, scan(root), { sourceId });
+    expect((await read())?.installClaude).toEqual({
+      marketplace: null,
+      marketplaceName: null,
+      plugin: null,
+    });
+    rmSync(path.join(root, 'skills', 'itest-claude'), { recursive: true, force: true });
+  });
+
   it('soft-deactivates an artifact removed from the repo', async () => {
     rmSync(path.join(root, 'skills', 'itest-b'), { recursive: true, force: true });
     const report = await reconcile(payload, scan(root), { sourceId });

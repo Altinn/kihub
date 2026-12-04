@@ -3,7 +3,7 @@ import { mkdirSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { z } from 'zod';
-import { artifactManifestSchema } from '../src/schema';
+import { MANIFEST_SCHEMA_VERSION, artifactManifestSchema } from '../src/schema';
 
 /**
  * Generate the published, language-agnostic JSON Schema contract from the Zod schema
@@ -16,7 +16,7 @@ const outFile = path.join(outDir, 'artifact.schema.json');
 const jsonSchema = z.toJSONSchema(artifactManifestSchema, { target: 'draft-2020-12' });
 const withMeta = {
   $schema: 'https://json-schema.org/draft/2020-12/schema',
-  $id: 'https://kihub.digdir.no/schemas/artifact-1.1.0.json',
+  $id: `https://kihub.digdir.no/schemas/artifact-${MANIFEST_SCHEMA_VERSION}.json`,
   title: 'KI Hub Artifact Manifest',
   ...jsonSchema,
 };

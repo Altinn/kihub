@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { ArtifactManifest } from '@kihub/artifact-schema';
-import { buildRecord, deriveInstallCommand } from '../src/record';
+import { buildRecord, deriveClaudeInstall, deriveInstallCommand } from '../src/record';
 
 const base: ArtifactManifest = {
   id: 'digdir.security-review',
@@ -29,6 +29,21 @@ describe('deriveInstallCommand', () => {
   });
 });
 
+describe('deriveClaudeInstall', () => {
+  it('copies the manifest\'s Claude plugin marketplace entry', () => {
+    const claude = { marketplace: 'Altinn/team-kitt', marketplaceName: 'kitt-skills', plugin: 'digdir-pptx' };
+    expect(deriveClaudeInstall({ ...base, install: { claude } })).toEqual(claude);
+  });
+
+  it('is all-null when the manifest has no install.claude, so a re-scan clears a removed entry', () => {
+    const empty = { marketplace: null, marketplaceName: null, plugin: null };
+    expect(deriveClaudeInstall(base)).toEqual(empty);
+    const { install, ...rest } = base;
+    void install;
+    expect(deriveClaudeInstall(rest as ArtifactManifest)).toEqual(empty);
+  });
+});
+
 describe('buildRecord', () => {
   it('maps manifest fields and README to the catalog record', () => {
     const record = buildRecord(base, '# Readme', 'sha256:abc');
@@ -38,6 +53,7 @@ describe('buildRecord', () => {
       name: 'Security Review Skill',
       version: '1.0.0',
       installCommand: 'apm install digdir/security-review',
+      installClaude: { marketplace: null, marketplaceName: null, plugin: null },
       readme: '# Readme',
       tags: ['security', 'review'],
       visibility: 'internal',

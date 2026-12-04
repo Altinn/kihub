@@ -1,4 +1,13 @@
 <!-- SPECKIT START -->
+Latest change (no Spec Kit, 2026-12-04): **Claude-first install box**. Manifest schema **1.2.0** adds optional
+`install.claude {marketplace (GitHub owner/repo), marketplaceName (the `name` in that repo's
+.claude-plugin/marketplace.json), plugin}`; all three required when the block is present, KI Hub does NOT read
+marketplace.json. Stored as-is in the `artifacts.installClaude` group (migration `20261204_110037_artifact_install_claude`,
+additive, verified up/down/up); `buildRecord` writes it all-null when absent so a re-scan clears it. The page builds the
+Claude app steps + `/plugin marketplace add …` / `/plugin install <plugin>@<marketplaceName>` via pure
+`lib/install-view.ts` (re-validates the patterns before building a command), APM stays as the second option.
+`CopyButton` gained `ariaLabel`. First user: `digdir.digdir-pptx` in Altinn/team-kitt.
+
 Active feature: **029-agentic-guideline-deck** (specify + plan + tasks + MVP implemented 2026-11-19; issue Altinn/kihub#183;
 tasks 30/33 — open: Azurite proof of the blob path, hand-removal of the local deck copy, amendment/follow-ups only drafted;
 suite 71 files / 761 tests, lint + `tsc` + `next build` green).
