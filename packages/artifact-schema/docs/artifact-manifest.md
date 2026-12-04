@@ -65,9 +65,9 @@ Unknown/extra fields are rejected (the schema is strict) — this catches typos 
 The «Installasjon» box on the artifact page is built from `install`. With `install.claude` it
 shows, in this order:
 
-1. **Claude app** (claude.ai and Claude Desktop): Customize → Plugins → Add → Add marketplace
-   `<marketplace>` → pick `<plugin>` → Add, and a reminder that *Code execution and file creation*
-   must be on.
+1. **Claude app** (claude.ai and Claude Desktop): **Plugins** in the side menu → Add → Add
+   marketplace, with `<marketplace>` in its own box with a copy button → pick `<plugin>` → Add, and a
+   reminder that *Code execution and file creation* must be on.
 2. **Claude Code**: `/plugin marketplace add <marketplace>` and
    `/plugin install <plugin>@<marketplaceName>`, each with a copy button.
 3. **APM**, when `install.apm.package` is also given: `apm install <package>`.
